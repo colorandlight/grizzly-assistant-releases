@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grizzly Firmware — Color+Light</title>
+  <link rel="icon" type="image/png" href="../grizzly-icon.png">
+  <link rel="apple-touch-icon" href="../grizzly-icon.png">
+  <meta name="description" content="Install Grizzly controller firmware from the browser over USB.">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #14181d;
+      --text: #f4f6f8;
+      --muted: #9aa3ad;
+      --accent: #f0a020;
+      --line: #2a3138;
+      --warn: #3a2e14;
+      --warn-text: #f3d7a1;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px 48px;
+    }
+    a { color: var(--accent); }
+    .wrap { width: min(980px, 100%); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    header img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: block;
+    }
+    header .titles { flex: 1; min-width: 0; }
+    header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+    header nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    header nav a:hover { color: var(--text); }
+    .notice {
+      background: var(--warn);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .notice strong { color: #fff4df; }
+    .notice.hidden { display: none; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .version {
+      width: 100%;
+      background: #0b0d10;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+    .hint {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    esp-web-install-button { display: block; }
+    button.connect {
+      width: 100%;
+      background: var(--accent);
+      color: #1a1206;
+      border: none;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 13px 22px;
+      cursor: pointer;
+    }
+    button.connect:hover { background: #ffb733; }
+    button.connect:disabled {
+      background: #2a3138;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 0 0 14px;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+    li span { display: block; }
+    li:last-child { margin-bottom: 0; }
+    li::before {
+      counter-increment: step;
+      content: counter(step);
+      flex: 0 0 26px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #243041;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: var(--muted); }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="../grizzly-icon.png" width="44" height="44" alt="">
+      <div class="titles">
+        <h1>Grizzly Firmware</h1>
+        <p>Install the controller firmware over USB.</p>
+      </div>
+      <nav><a href="/">Assistant</a></nav>
+    </header>
+
+    <div class="notice hidden" id="browserNotice">
+      <strong>Browser not supported.</strong>
+      This installer needs Web Serial. Open this page in Chrome, Edge, or Firefox on a desktop computer.
+    </div>
+    <div class="notice hidden" id="mobileNotice">
+      <strong>Desktop required.</strong>
+      Open <b>grizzly.colorandlight.art/firmware</b> on a desktop computer. Phones and tablets cannot flash the controller from the browser.
+    </div>
+    <div class="notice">
+      <strong>USB and power.</strong>
+      Use a USB data cable, and leave the controller powered until the install finishes.
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Install</h2>
+        <label for="version">Firmware</label>
+        <input class="version" id="version" value="0.3.4" readonly>
+        <esp-web-install-button manifest="manifest.json">
+          <button slot="activate" class="connect" id="connectBtn">Connect to Device</button>
+          <span slot="unsupported">Use Chrome, Edge, or Firefox on a computer.</span>
+        </esp-web-install-button>
+        <p class="hint">Board revision 3.1. This writes the bootloader, partition table, and firmware. Saved labels and network settings stay on the controller.</p>
+      </section>
+
+      <section class="card">
+        <h2>Instructions</h2>
+        <ol>
+          <li><span>Plug a USB cable into the controller and this computer.</span></li>
+          <li><span>Confirm the controller is powered on.</span></li>
+          <li><span>Click <strong>Connect to Device</strong>.</span></li>
+          <li><span>Choose the controller’s USB serial port when the browser asks.</span></li>
+          <li><span>Follow the on-screen install steps. Do not unplug the controller.</span></li>
+        </ol>
+      </section>
+    </div>
+
+    <footer>
+      <a href="https://colorandlight.art">Color+Light</a>
+    </footer>
+  </div>
+  <script>
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    var serial = "serial" in navigator;
+    if (mobile) document.getElementById("mobileNotice").classList.remove("hidden");
+    if (!serial) {
+      document.getElementById("browserNotice").classList.remove("hidden");
+      document.getElementById("connectBtn").disabled = true;
+    }
+  </script>
+</body>
+</html>

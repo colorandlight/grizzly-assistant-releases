@@ -16,6 +16,12 @@ The app is Developer ID signed and notarized.
 
 In the app: **Grizzly Assistant → Check for Updates…**. Automatic checks run in the background but never install without confirmation.
 
+## Firmware flasher
+
+[grizzly.colorandlight.art/firmware](https://grizzly.colorandlight.art/firmware) installs the single Grizzly controller image over USB in Chrome, Edge, or Firefox.
+
+The page ships one build (currently **0.3.4**, board revision 3.1). To publish a new build, replace the binaries in `firmware/` and the version in `firmware/index.html` and `firmware/manifest.json`. Flash offsets match the PlatformIO rev 3.1 build: bootloader `0x1000`, partitions `0x8000`, `boot_app0` `0xe000`, application `0x10000`.
+
 ## Support
 
 Color+Light — [colorandlight.art](https://colorandlight.art)
